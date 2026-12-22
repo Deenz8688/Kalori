@@ -219,33 +219,33 @@ class KaloriFragment : Fragment() {
                 if (breakfastText.isNotEmpty()) {
                     txtCardSarapanMenu.text = breakfastText
                     txtCardSarapanCalori.text = "%.0f kcal".format(breakfastTotal)
-                    txtCardSarapanCalori.setTextColor(Color.parseColor("#4CAF50"))
+                    txtCardSarapanCalori.setTextColor(Color.parseColor("#164B2A"))
                 } else {
                     txtCardSarapanMenu.text = "Belum ada hidangan ditambah."
                     txtCardSarapanCalori.text = "0 kcal"
-                    txtCardSarapanCalori.setTextColor(Color.parseColor("#757575"))
+                    txtCardSarapanCalori.setTextColor(Color.parseColor("#37474F"))
                 }
 
                 // 4. MASUKKAN DATA KE KAD TENGAH HARI
                 if (lunchText.isNotEmpty()) {
                     txtCardTengahHariMenu.text = lunchText
                     txtCardTengahHariCalori.text = "%.0f kcal".format(lunchTotal)
-                    txtCardTengahHariCalori.setTextColor(Color.parseColor("#4CAF50"))
+                    txtCardTengahHariCalori.setTextColor(Color.parseColor("#164B2A"))
                 } else {
                     txtCardTengahHariMenu.text = "Belum ada hidangan ditambah."
                     txtCardTengahHariCalori.text = "0 kcal"
-                    txtCardTengahHariCalori.setTextColor(Color.parseColor("#757575"))
+                    txtCardTengahHariCalori.setTextColor(Color.parseColor("#37474F"))
                 }
 
                 // 5. MASUKKAN DATA KE KAD MAKAN MALAM
                 if (dinnerText.isNotEmpty()) {
                     txtCardMalamMenu.text = dinnerText
                     txtCardMalamCalori.text = "%.0f kcal".format(dinnerTotal)
-                    txtCardMalamCalori.setTextColor(Color.parseColor("#4CAF50"))
+                    txtCardMalamCalori.setTextColor(Color.parseColor("#164B2A"))
                 } else {
                     txtCardMalamMenu.text = "Belum ada hidangan ditambah."
                     txtCardMalamCalori.text = "0 kcal"
-                    txtCardMalamCalori.setTextColor(Color.parseColor("#757575"))
+                    txtCardMalamCalori.setTextColor(Color.parseColor("#37474F"))
                 }
 
                 // 6. Kemas kini Ringkasan Harian Kecil dlm Dashboard bawah
@@ -403,6 +403,12 @@ class KaloriFragment : Fragment() {
 
             // Set threshold untuk auto-complete cari makanan dlm popup
             edtBreakfastFood.threshold = 1
+            var foodSearchVersion = 0
+
+            edtBreakfastFood.setOnItemClickListener { _, _, _, _ ->
+                foodSearchVersion++
+                edtBreakfastFood.dismissDropDown()
+            }
 
             // 4. LOGIK CARIAN AUTOMATIK DARI ROOM (SQLITE) — OFFLINE
             edtBreakfastFood.addTextChangedListener(object : TextWatcher {
@@ -415,13 +421,21 @@ class KaloriFragment : Fragment() {
                 }
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val searchVersion = ++foodSearchVersion
+                    // Memilih cadangan mengisi teks secara automatik; jangan cari semula.
+                    if (edtBreakfastFood.isPerformingCompletion) return
                     val searchText = s.toString().trim()
-                    if (searchText.isEmpty()) return
+                    if (searchText.isEmpty()) {
+                        edtBreakfastFood.dismissDropDown()
+                        return
+                    }
                     val ctx = context?.applicationContext ?: return
                     lifecycleScope.launch {
                         val hasil = FoodRepository.search(ctx, searchText)
                         // Abaikan hasil jika teks carian telah berubah
-                        if (edtBreakfastFood.text.toString().trim() != searchText) return@launch
+                        if (searchVersion != foodSearchVersion || !alertDialog.isShowing ||
+                            edtBreakfastFood.text.toString().trim() != searchText
+                        ) return@launch
 
                         foodList.clear()
                         val foodNames = mutableListOf<String>()

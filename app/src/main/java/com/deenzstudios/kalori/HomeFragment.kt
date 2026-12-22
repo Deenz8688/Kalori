@@ -2,6 +2,7 @@ package com.deenzstudios.kalori
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +17,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.deenzstudios.kalori.data.MealRepository
 import com.deenzstudios.kalori.data.ProfileRepository
 import com.deenzstudios.kalori.data.WaterRepository
+import com.google.android.material.imageview.ShapeableImageView
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -25,8 +27,12 @@ class HomeFragment : Fragment() {
 
     private lateinit var viewPager: ViewPager2
 
-    private lateinit var txtGreeting: TextView
+    private lateinit var txtHomeWeight: TextView
+    private lateinit var txtHomeAge: TextView
+    private lateinit var txtHomeBmi: TextView
+    private lateinit var txtHomeTdee: TextView
     private lateinit var txtHomeName: TextView
+    private lateinit var imgHomeProfile: ShapeableImageView
     private lateinit var txtHomeDate: TextView
     private lateinit var calorieRing: CalorieRingView
     private lateinit var txtCalorieStatus: TextView
@@ -50,8 +56,12 @@ class HomeFragment : Fragment() {
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
         viewPager = view.findViewById(R.id.viewPager)
-        txtGreeting = view.findViewById(R.id.txtGreeting)
+        txtHomeWeight = view.findViewById(R.id.txtHomeWeight)
+        txtHomeAge = view.findViewById(R.id.txtHomeAge)
+        txtHomeBmi = view.findViewById(R.id.txtHomeBmi)
+        txtHomeTdee = view.findViewById(R.id.txtHomeTdee)
         txtHomeName = view.findViewById(R.id.txtHomeName)
+        imgHomeProfile = view.findViewById(R.id.imgHomeProfile)
         txtHomeDate = view.findViewById(R.id.txtHomeDate)
         calorieRing = view.findViewById(R.id.calorieRing)
         txtCalorieStatus = view.findViewById(R.id.txtCalorieStatus)
@@ -84,8 +94,6 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), GraphActivity::class.java))
         }
 
-        setGreeting()
-
         return view
     }
 
@@ -111,9 +119,25 @@ class HomeFragment : Fragment() {
         lifecycleScope.launch {
             val profile = ProfileRepository.getProfile(context)
 
+            imgHomeProfile.setImageResource(R.drawable.ic_home_profile_placeholder)
+            profile?.profileImage?.takeIf { it.isNotBlank() }?.let { imageUri ->
+                try {
+                    imgHomeProfile.setImageURI(Uri.parse(imageUri))
+                    if (imgHomeProfile.drawable == null) {
+                        imgHomeProfile.setImageResource(R.drawable.ic_home_profile_placeholder)
+                    }
+                } catch (_: SecurityException) {
+                    imgHomeProfile.setImageResource(R.drawable.ic_home_profile_placeholder)
+                }
+            }
+
             // Nama pengguna
             val name = profile?.name?.trim().orEmpty()
             txtHomeName.text = if (name.isEmpty()) "Sila lengkapkan profil anda" else name
+            txtHomeWeight.text = profile?.weight?.takeIf { it.isNotBlank() }?.let { "$it kg" } ?: "—"
+            txtHomeAge.text = profile?.age?.takeIf { it.isNotBlank() }?.let { "$it tahun" } ?: "—"
+            txtHomeBmi.text = profile?.bmi?.takeIf { it.isNotBlank() } ?: "—"
+            txtHomeTdee.text = profile?.tdee?.takeIf { it.isNotBlank() } ?: "—"
 
             // Sasaran kalori (TDEE) — default 2000 kcal jika profil kosong
             val targetKcal = profile?.tdee
@@ -153,17 +177,6 @@ class HomeFragment : Fragment() {
             val percent = ((waterConsumed * 100.0) / safeWaterTarget).toInt().coerceIn(0, 100)
             progressWater.progress = percent
             txtHomeWaterPercent.text = "$percent% daripada sasaran harian"
-        }
-    }
-
-    /** Ucapan mengikut waktu semasa. */
-    private fun setGreeting() {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        txtGreeting.text = when {
-            hour < 12 -> "Selamat Pagi ☀️"
-            hour < 15 -> "Selamat Tengah Hari 🌤️"
-            hour < 19 -> "Selamat Petang 🌇"
-            else -> "Selamat Malam 🌙"
         }
     }
 

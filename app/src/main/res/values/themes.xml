@@ -4,6 +4,11 @@
 
     <style name="Theme.Kalori" parent="Base.Theme.Kalori" />
 
+    <style name="ShapeAppearanceOverlay.Kalori.HomeAvatar" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="ShapeAppearance.MaterialComponents.SmallComponent" parent="">
         <item name="cornerSize">50%</item>
     </style>
