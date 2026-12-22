@@ -1,6 +1,7 @@
 package com.deenzstudios.kalori.data
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 
 /**
@@ -23,7 +24,9 @@ data class ProfileEntity(
     val tdee: String = "",
     /** Sasaran air minuman harian (ml). Default 3000 ml = 3 liter. */
     val waterTargetMl: Int = 3000,
-    val profileImage: String? = null
+    val profileImage: String? = null,
+    @ColumnInfo(defaultValue = "''")
+    val birthDate: String = ""
 ) {
     companion object {
         const val PROFILE_ID = 1

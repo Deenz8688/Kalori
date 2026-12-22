@@ -67,7 +67,9 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="3dp"
+            app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000"
             app:cardBackgroundColor="#FFFFFF">
 
             <LinearLayout
@@ -115,7 +117,9 @@
                 app:cardBackgroundColor="#FFF9C4"
                 android:layout_marginBottom="8dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="4dp">
+                app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000">
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -201,7 +205,9 @@
                 app:cardBackgroundColor="#D6FFB2"
                 android:layout_marginBottom="8dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="4dp">
+                app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000">
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -287,7 +293,9 @@
                 app:cardBackgroundColor="#E9D0D3"
                 android:layout_marginBottom="12dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="4dp">
+                app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000">
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -369,7 +377,9 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             app:cardCornerRadius="24dp"
-            app:cardElevation="5dp"
+            app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000"
             app:cardBackgroundColor="#E8F5E9">
 
             <LinearLayout

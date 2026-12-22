@@ -1,6 +1,5 @@
 package com.deenzstudios.kalori
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -74,20 +73,16 @@ class HomeFragment : Fragment() {
         btnHomeGraph = view.findViewById(R.id.btnHomeGraph)
 
         val images = listOf(
-            R.drawable.poster1,
-            R.drawable.poster2
+            R.drawable.poster_makan_seimbang,
+            R.drawable.poster_nasihat_doktor,
+            R.drawable.poster_tip_kurus,
+            R.drawable.poster_panduan_tdee
         )
 
         val adapter = SliderAdapter(images)
         viewPager.adapter = adapter
 
         autoSlide()
-
-        // 🆕 Butang Tip Kurus
-        val btnTipKurus = view.findViewById<TextView>(R.id.btnTipKurus)
-        btnTipKurus.setOnClickListener {
-            showTipsDialog()
-        }
 
         // 📈 Butang graf prestasi berat badan
         btnHomeGraph.setOnClickListener {
@@ -186,33 +181,17 @@ class HomeFragment : Fragment() {
 
             override fun run() {
 
-                val nextItem = (viewPager.currentItem + 1) % 2
+                val imageCount = viewPager.adapter?.itemCount ?: return
+                if (imageCount == 0) return
+                val nextItem = (viewPager.currentItem + 1) % imageCount
 
                 viewPager.currentItem = nextItem
 
-                handler.postDelayed(this, 3000)
+                handler.postDelayed(this, 6000)
             }
         }
 
-        handler.postDelayed(runnable, 3000)
+        handler.postDelayed(runnable, 6000)
     }
 
-    private fun showTipsDialog() {
-        val dialogView = LayoutInflater.from(requireContext())
-            .inflate(R.layout.dialog_tips_kurus, null)
-
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(dialogView)
-            .setCancelable(true)
-            .create()
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        val btnClose = dialogView.findViewById<android.widget.Button>(R.id.btnCloseDialog)
-        btnClose.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.show()
-    }
 }

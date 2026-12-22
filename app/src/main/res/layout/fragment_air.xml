@@ -81,6 +81,8 @@
             android:layerType="hardware"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp"
+                android:outlineAmbientShadowColor="#30000000"
+                android:outlineSpotShadowColor="#30000000"
             app:cardBackgroundColor="#FFFFFF">
 
             <LinearLayout
@@ -93,7 +95,7 @@
                 <com.deenzstudios.kalori.WaterRingView
                     android:id="@+id/waterRing"
                     android:layout_width="220dp"
-                    android:layout_height="220dp" />
+                    android:layout_height="300dp" />
 
                 <TextView
                     android:id="@+id/txtWaterTarget"

@@ -11,8 +11,11 @@ object ProfileRepository {
 
     private const val MIGRATION_FLAG = "profile_room_migrated_v1"
 
-    suspend fun getProfile(context: Context): ProfileEntity? =
-        AppDatabase.get(context).profileDao().get()
+    suspend fun getProfile(context: Context): ProfileEntity? {
+        val profile = AppDatabase.get(context).profileDao().get() ?: return null
+        val currentAge = BirthDate.parse(profile.birthDate)?.let { BirthDate.age(it) }
+        return if (currentAge != null) profile.copy(age = currentAge.toString()) else profile
+    }
 
     suspend fun saveProfile(context: Context, profile: ProfileEntity) {
         AppDatabase.get(context).profileDao().upsert(profile)

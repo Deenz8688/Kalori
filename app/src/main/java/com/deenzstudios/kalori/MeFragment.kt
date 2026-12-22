@@ -1,6 +1,7 @@
 package com.deenzstudios.kalori
 
 import android.content.Context
+import java.time.YearMonth
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,10 +12,14 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import android.net.Uri
 import com.deenzstudios.kalori.data.BackupManager
+import com.deenzstudios.kalori.data.BirthDate
 import com.deenzstudios.kalori.data.ProfileEntity
 import com.deenzstudios.kalori.data.ProfileRepository
 import com.deenzstudios.kalori.data.WaterRepository
+import android.app.AlertDialog
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 
 class MeFragment : Fragment() {
@@ -24,6 +29,7 @@ class MeFragment : Fragment() {
     // 1. Isytihar pemboleh ubah di atas sekali dalam kelas
     private lateinit var pickImageLauncher: androidx.activity.result.ActivityResultLauncher<String>
     private var imageUriString: String? = null
+    private var selectedBirthDate: LocalDate? = null
 
     // Launcher backup / pulih data (fail JSON melalui Storage Access Framework)
     private lateinit var createBackupLauncher: androidx.activity.result.ActivityResultLauncher<String>
@@ -116,8 +122,74 @@ class MeFragment : Fragment() {
         val edtName = view.findViewById<EditText>(R.id.edtName)
         val edtHeight = view.findViewById<EditText>(R.id.edtHeight)
         val edtAge = view.findViewById<EditText>(R.id.edtAge)
-        val spinnerActivity = view.findViewById<Spinner>(R.id.spinnerActivity)
+        val edtBirthDate = view.findViewById<EditText>(R.id.edtBirthDate)
+        val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        fun showBirthDate(date: LocalDate?) {
+            selectedBirthDate = date
+            edtBirthDate.setText(date?.format(dateFormat).orEmpty())
+            val age = date?.let { BirthDate.age(it) }
+            edtAge.visibility = if (age != null) View.VISIBLE else View.GONE
+            edtAge.setText(age?.let { "$it tahun" }.orEmpty())
+        }
+        showBirthDate(savedInstanceState?.getString("selectedBirthDate")?.let { BirthDate.parse(it) })
 
+        edtBirthDate.setOnClickListener {
+            val today = LocalDate.now()
+            val initial = selectedBirthDate ?: today.minusYears(25)
+            val dialogContext = android.view.ContextThemeWrapper(requireContext(), android.R.style.Theme_Material_Light_Dialog_Alert)
+            val dialogView = LayoutInflater.from(dialogContext).inflate(R.layout.dialog_birth_date, null)
+            val dayPicker = dialogView.findViewById<NumberPicker>(R.id.pickerBirthDay)
+            val monthPicker = dialogView.findViewById<NumberPicker>(R.id.pickerBirthMonth).apply {
+                minValue = 1
+                maxValue = 12
+                displayedValues = arrayOf("Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis")
+                value = initial.monthValue
+            }
+            val yearPicker = dialogView.findViewById<NumberPicker>(R.id.pickerBirthYear).apply {
+                minValue = 1900
+                maxValue = today.year
+                wrapSelectorWheel = false
+                value = initial.year.coerceIn(minValue, maxValue)
+            }
+            listOf(dayPicker, monthPicker, yearPicker).forEach {
+                it.descendantFocusability = NumberPicker.FOCUS_BLOCK_DESCENDANTS
+            }
+            val preview = dialogView.findViewById<TextView>(R.id.txtBirthDatePreview)
+            fun updatePreview() {
+                val date = LocalDate.of(yearPicker.value, monthPicker.value, dayPicker.value)
+                val age = BirthDate.age(date, today)
+                preview.text = if (age != null) "${date.format(dateFormat)}  ·  $age tahun" else "Sila pilih tarikh sebelum atau pada hari ini"
+            }
+            fun updateDays() {
+                val day = dayPicker.value.coerceAtLeast(1)
+                dayPicker.minValue = 1
+                dayPicker.maxValue = YearMonth.of(yearPicker.value, monthPicker.value).lengthOfMonth()
+                dayPicker.value = day.coerceAtMost(dayPicker.maxValue)
+            }
+            updateDays()
+            dayPicker.value = initial.dayOfMonth.coerceAtMost(dayPicker.maxValue)
+            updatePreview()
+            dayPicker.setOnValueChangedListener { _, _, _ -> updatePreview() }
+            monthPicker.setOnValueChangedListener { _, _, _ -> updateDays(); updatePreview() }
+            yearPicker.setOnValueChangedListener { _, _, _ -> updateDays(); updatePreview() }
+            val dialog = AlertDialog.Builder(dialogContext)
+                .setView(dialogView)
+                .create()
+            dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            dialogView.findViewById<Button>(R.id.btnCancelBirthDate).setOnClickListener { dialog.dismiss() }
+            dialogView.findViewById<Button>(R.id.btnConfirmBirthDate).setOnClickListener {
+                val date = LocalDate.of(yearPicker.value, monthPicker.value, dayPicker.value)
+                if (date.isAfter(today)) {
+                    Toast.makeText(requireContext(), "Tarikh lahir tidak boleh selepas hari ini", Toast.LENGTH_SHORT).show()
+                } else {
+                    showBirthDate(date)
+                    dialog.dismiss()
+                }
+            }
+            dialog.show()
+        }
+        val seekActivity = view.findViewById<SeekBar>(R.id.seekActivity)
+        val txtActivitySelection = view.findViewById<TextView>(R.id.txtActivitySelection)
         val radioMale = view.findViewById<RadioButton>(R.id.radioMale)
         val radioFemale = view.findViewById<RadioButton>(R.id.radioFemale)
 
@@ -151,14 +223,19 @@ class MeFragment : Fragment() {
             "Sangat Aktif"
         )
 
-        val adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            activityLevels
-        )
-
-        spinnerActivity.adapter = adapter
-
+        fun selectedActivity(): String = activityLevels[seekActivity.progress]
+        fun updateActivityLabel() {
+            txtActivitySelection.text = selectedActivity()
+            seekActivity.contentDescription = "Tahap aktiviti harian: ${selectedActivity()}"
+        }
+        seekActivity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                updateActivityLabel()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+        updateActivityLabel()
         // Profil semasa (dikongsi antara lambda)
         var currentProfile: ProfileEntity? = null
 
@@ -173,7 +250,7 @@ class MeFragment : Fragment() {
             txtProfileTDEE.text = "TDEE: ${profile.tdee}"
             txtProfileWeight.text = "Berat: ${profile.weight} kg"
             txtProfileHeight.text = "Tinggi: ${profile.height} cm"
-            txtProfileAge.text = "Umur: ${profile.age} Tahun"
+            txtProfileAge.text = "${profile.age} tahun"
             txtProfileGender.text = "Jantina: ${profile.gender}"
             txtProfileActivity.text = "Aktiviti: ${profile.activity}"
         }
@@ -220,10 +297,21 @@ class MeFragment : Fragment() {
         btnCalculate.setOnClickListener {
             val weight = edtWeight.text.toString().toDoubleOrNull()
             val height = edtHeight.text.toString().toDoubleOrNull()
-            val age = edtAge.text.toString().toIntOrNull()
+            val birthDate = selectedBirthDate
+            val age = birthDate?.let { BirthDate.age(it) }
             val name = edtName.text.toString()
 
-            if (name.isNotEmpty() && weight != null && height != null && age != null) {
+            if (birthDate == null || age == null) {
+                Toast.makeText(requireContext(), "Sila pilih tarikh lahir", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (!radioMale.isChecked && !radioFemale.isChecked) {
+                Toast.makeText(requireContext(), "Sila pilih jantina", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (name.isNotEmpty() && weight != null && height != null) {
 
                 // BMI
                 val heightMeter = height / 100
@@ -239,7 +327,7 @@ class MeFragment : Fragment() {
                 }
 
                 if (bmr > 0) {
-                    val multiplier = when (spinnerActivity.selectedItem.toString()) {
+                    val multiplier = when (selectedActivity()) {
                         "Tidak Aktif" -> 1.2
                         "Ringan" -> 1.375
                         "Sederhana" -> 1.55
@@ -292,8 +380,9 @@ class MeFragment : Fragment() {
                         weight = weight.toString(),
                         height = height.toString(),
                         age = age.toString(),
+                        birthDate = birthDate.toString(),
                         gender = gender,
-                        activity = spinnerActivity.selectedItem.toString(),
+                        activity = selectedActivity(),
                         bmi = "%.2f".format(bmi),
                         bmiStatus = bmiStatus,
                         bmiColor = bmiColor,
@@ -335,7 +424,7 @@ class MeFragment : Fragment() {
                 edtName.setText(profile.name)
                 edtWeight.setText(profile.weight)
                 edtHeight.setText(profile.height)
-                edtAge.setText(profile.age)
+                showBirthDate(BirthDate.parse(profile.birthDate))
 
                 if (profile.gender == "Lelaki") {
                     radioMale.isChecked = true
@@ -344,7 +433,8 @@ class MeFragment : Fragment() {
                 }
 
                 val position = activityLevels.indexOf(profile.activity)
-                spinnerActivity.setSelection(if (position >= 0) position else 0)
+                seekActivity.progress = if (position >= 0) position else 0
+                updateActivityLabel()
             }
         }
 
@@ -360,6 +450,11 @@ class MeFragment : Fragment() {
         }
 
         return view
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        selectedBirthDate?.let { outState.putString("selectedBirthDate", it.toString()) }
     }
 
 }

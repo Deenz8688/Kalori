@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="24dp"
+    android:background="@drawable/bg_birth_date_dialog">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Tarikh Lahir" android:textSize="22sp" android:textStyle="bold"
+        android:textColor="#245B34" android:gravity="center" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Pilih hari, bulan dan tahun kelahiran anda"
+        android:textSize="13sp" android:textColor="#607363" android:gravity="center"
+        android:layout_marginTop="6dp" android:layout_marginBottom="16dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:baselineAligned="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="HARI" android:textSize="11sp" android:textStyle="bold" android:textColor="#607363" />
+            <NumberPicker android:id="@+id/pickerBirthDay" android:layout_width="match_parent"
+                android:layout_height="160dp" android:contentDescription="Hari lahir" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="BULAN" android:textSize="11sp" android:textStyle="bold" android:textColor="#607363" />
+            <NumberPicker android:id="@+id/pickerBirthMonth" android:layout_width="match_parent"
+                android:layout_height="160dp" android:contentDescription="Bulan lahir" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1.2" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="TAHUN" android:textSize="11sp" android:textStyle="bold" android:textColor="#607363" />
+            <NumberPicker android:id="@+id/pickerBirthYear" android:layout_width="match_parent"
+                android:layout_height="160dp" android:contentDescription="Tahun lahir" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/txtBirthDatePreview" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center"
+        android:textColor="#245B34" android:textStyle="bold" android:textSize="15sp"
+        android:padding="12dp" android:layout_marginBottom="12dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button android:id="@+id/btnCancelBirthDate" android:layout_width="0dp"
+            android:layout_height="52dp" android:layout_weight="1" android:layout_marginEnd="6dp"
+            android:text="Cancel" android:textAllCaps="false" android:backgroundTint="#E2EDDF" android:textColor="#245B34" />
+        <Button android:id="@+id/btnConfirmBirthDate" android:layout_width="0dp"
+            android:layout_height="52dp" android:layout_weight="1" android:layout_marginStart="6dp"
+            android:text="OK" android:backgroundTint="#2E7D32" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</LinearLayout>

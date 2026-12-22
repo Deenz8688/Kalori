@@ -14,7 +14,7 @@ import org.json.JSONObject
 object BackupManager {
 
     /** Versi format fail backup — naikkan bila struktur berubah. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Hasilkan kandungan JSON penuh (profil + hidangan + laporan). */
     suspend fun exportJson(context: Context): String {
@@ -31,6 +31,7 @@ object BackupManager {
                     put("weight", p.weight)
                     put("height", p.height)
                     put("age", p.age)
+                    put("birthDate", p.birthDate)
                     put("gender", p.gender)
                     put("activity", p.activity)
                     put("bmi", p.bmi)
@@ -104,6 +105,7 @@ object BackupManager {
                 weight = p.optString("weight"),
                 height = p.optString("height"),
                 age = p.optString("age"),
+                birthDate = p.optString("birthDate"),
                 gender = p.optString("gender"),
                 activity = p.optString("activity"),
                 bmi = p.optString("bmi"),

@@ -98,7 +98,9 @@ class AirFragment : Fragment() {
     private fun loadData() {
         lifecycleScope.launch {
             val ctx = requireContext().applicationContext
-            targetMl = ProfileRepository.getProfile(ctx)?.waterTargetMl
+            val profile = ProfileRepository.getProfile(ctx)
+            waterRing.setGender(profile?.gender)
+            targetMl = profile?.waterTargetMl
                 ?: WaterRepository.DEFAULT_TARGET_ML
             consumedMl = WaterRepository.getConsumed(ctx, selectedDate)
             render()
